@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rolig">
+<meta name="description" content="Rolig – bilateral stimulation (EMDR) med bold, bilateral lyd og binaurale toner.">
+<title>Rolig · EMDR</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="Bold der bevæger sig fra side til side"></canvas>
+
+<div id="ui">
+  <header class="top">
+    <div class="brand"><span class="dot"></span>Rolig</div>
+    <div class="top-actions">
+      <button id="btnSettings" class="icon-btn" type="button" aria-label="Indstillinger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+      <button id="btnFull" class="icon-btn" type="button" aria-label="Fuld skærm">
+        <svg class="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <svg class="i-compress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <footer class="bottom">
+    <div class="quick">
+      <span class="quick-label">Hastighed</span>
+      <input type="range" data-key="speed" min="0.3" max="2.5" step="0.05" aria-label="Hastighed">
+      <output data-out="speed"></output>
+    </div>
+    <button id="btnPlay" class="play" type="button">
+      <svg class="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.6v6.8l5.4-3.4z" fill="currentColor" stroke-linejoin="round"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.5v7M14 8.5v7" stroke-linecap="round" stroke-width="2"/></svg>
+      <span class="play-text">Start session</span>
+    </button>
+    <div class="status" id="status"></div>
+  </footer>
+</div>
+
+<aside id="panel" aria-label="Indstillinger">
+  <div class="panel-head">
+    <h2>Indstillinger</h2>
+    <button id="btnClose" class="icon-btn small" type="button" aria-label="Luk">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <section>
+    <h3>Bevægelse</h3>
+    <div class="row">
+      <label>Hastighed <small>skift fra side til side</small></label>
+      <output data-out="speed"></output>
+    </div>
+    <input type="range" data-key="speed" min="0.3" max="2.5" step="0.05">
+    <div class="row"><label>Bevægelse</label></div>
+    <div class="seg" data-key="motion">
+      <button type="button" data-v="sine">Blød</button>
+      <button type="button" data-v="linear">Jævn</button>
+    </div>
+  </section>
+
+  <section>
+    <h3>Bolden</h3>
+    <div class="row"><label>Størrelse</label><output data-out="ballSize"></output></div>
+    <input type="range" data-key="ballSize" min="3" max="22" step="0.5">
+    <div class="row"><label>Farve</label></div>
+    <div class="swatches" data-key="ballColor">
+      <button type="button" data-v="#f4c59a" style="--c:#f4c59a" aria-label="Fersken"></button>
+      <button type="button" data-v="#fbe8cf" style="--c:#fbe8cf" aria-label="Creme"></button>
+      <button type="button" data-v="#aecbd9" style="--c:#aecbd9" aria-label="Duegrå"></button>
+      <button type="button" data-v="#7fd8c8" style="--c:#7fd8c8" aria-label="Havgrøn"></button>
+      <button type="button" data-v="#8fa8ff" style="--c:#8fa8ff" aria-label="Blå"></button>
+      <button type="button" data-v="#c3a6ff" style="--c:#c3a6ff" aria-label="Lavendel"></button>
+      <button type="button" data-v="#ff9d8a" style="--c:#ff9d8a" aria-label="Koral"></button>
+      <label class="custom" aria-label="Vælg egen farve"><input type="color"></label>
+    </div>
+    <div class="row">
+      <label>Glorie</label>
+      <button type="button" class="toggle" data-key="glow" role="switch" aria-label="Glorie"><span></span></button>
+    </div>
+  </section>
+
+  <section>
+    <h3>Baggrund</h3>
+    <div class="swatches" data-key="bgColor">
+      <button type="button" data-v="#000000" style="--c:#000000" aria-label="Sort"></button>
+      <button type="button" data-v="#0d121c" style="--c:#0d121c" aria-label="Nat"></button>
+      <button type="button" data-v="#15161a" style="--c:#15161a" aria-label="Grafit"></button>
+      <button type="button" data-v="#0e1f1b" style="--c:#0e1f1b" aria-label="Skov"></button>
+      <button type="button" data-v="#1c1428" style="--c:#1c1428" aria-label="Aubergine"></button>
+      <button type="button" data-v="#efe9df" style="--c:#efe9df" aria-label="Lys sand"></button>
+      <label class="custom" aria-label="Vælg egen farve"><input type="color"></label>
+    </div>
+  </section>
+
+  <section>
+    <h3>Bilateral lyd</h3>
+    <p class="hint">Lyden skifter mellem venstre og højre øre i takt med bolden.</p>
+    <div class="seg wrap" data-key="bilType">
+      <button type="button" data-v="off">Fra</button>
+      <button type="button" data-v="tone">Tone</button>
+      <button type="button" data-v="chime">Klokke</button>
+      <button type="button" data-v="drop">Dråbe</button>
+      <button type="button" data-v="glide">Glid</button>
+    </div>
+    <div class="row"><label>Tonehøjde</label><output data-out="bilPitch"></output></div>
+    <input type="range" data-key="bilPitch" min="150" max="700" step="1">
+    <div class="row"><label>Lydstyrke</label><output data-out="bilVol"></output></div>
+    <input type="range" data-key="bilVol" min="0" max="1" step="0.01">
+  </section>
+
+  <section>
+    <h3>Baggrundslyd</h3>
+    <div class="row"><label>Binaurale beats</label></div>
+    <div class="seg wrap" data-key="beat">
+      <button type="button" data-v="off">Fra</button>
+      <button type="button" data-v="delta">Delta</button>
+      <button type="button" data-v="theta">Theta</button>
+      <button type="button" data-v="alpha">Alfa</button>
+    </div>
+    <p class="hint" id="beatHint"></p>
+    <div class="row"><label>Tonelag <small>bløde, svævende toner</small></label></div>
+    <div class="chips" data-key="tones" data-multi data-type="num">
+      <button type="button" data-v="174">174 Hz</button>
+      <button type="button" data-v="396">396 Hz</button>
+      <button type="button" data-v="432">432 Hz</button>
+      <button type="button" data-v="528">528 Hz</button>
+    </div>
+    <div class="row">
+      <label>Blød brun støj <small>som fjernt hav</small></label>
+      <button type="button" class="toggle" data-key="noise" role="switch" aria-label="Brun støj"><span></span></button>
+    </div>
+    <div class="row"><label>Lydstyrke</label><output data-out="bgVol"></output></div>
+    <input type="range" data-key="bgVol" min="0" max="1" step="0.01">
+  </section>
+
+  <section>
+    <h3>Sæt</h3>
+    <div class="row"><label>Længde <small>stopper blødt af sig selv</small></label></div>
+    <div class="seg wrap" data-key="duration" data-type="num">
+      <button type="button" data-v="0">∞</button>
+      <button type="button" data-v="30">30 s</button>
+      <button type="button" data-v="60">1 min</button>
+      <button type="button" data-v="120">2 min</button>
+      <button type="button" data-v="300">5 min</button>
+    </div>
+  </section>
+
+  <section class="foot">
+    <p>🎧 Brug hovedtelefoner – binaurale beats og den bilaterale lyd virker kun med lyd i hvert øre.</p>
+    <p>Mellemrum = start/pause · F = fuld skærm · ←/→ = hastighed</p>
+    <p class="muted">Rolig er et hjælpemiddel og erstatter ikke behandling hos en EMDR-uddannet terapeut.</p>
+    <button id="btnReset" class="ghost" type="button">Nulstil indstillinger</button>
+  </section>
+</aside>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
