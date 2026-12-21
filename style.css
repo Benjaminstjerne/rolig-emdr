@@ -70,7 +70,20 @@ button { font: inherit; color: inherit; }
 }
 #ui > * { pointer-events: auto; }
 
-.top { display: flex; align-items: center; justify-content: flex-end; }
+.top { display: flex; align-items: center; justify-content: space-between; }
+
+.brand {
+  display: flex; align-items: center; gap: 9px;
+  font-weight: 600; font-size: 15px; letter-spacing: .04em;
+  color: var(--ui-dim);
+}
+.brand .dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+  transition: background .4s, box-shadow .4s;
+}
+body.zen .brand { visibility: hidden; }
 
 
 .top-actions { display: flex; gap: 10px; }
@@ -439,3 +452,4 @@ body.zen:not(.peek) .skip { opacity: 0; pointer-events: none; transition: opacit
   .skip { top: calc(50% + 52px); }
 }
 .field > input[type=range] { margin-bottom: -6px; }
+body.playing.idle .skip { opacity: 0; pointer-events: none; transition: opacity .8s; }

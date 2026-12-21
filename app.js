@@ -464,7 +464,7 @@
     mode = 'set';
     elapsed = 0; passes = 0; startPhase = phase;
     schedEdge = Math.floor(phase) + 1;
-    document.body.classList.remove('pausing');
+    hideBreath();
     if (S.bilType === 'glide') A.startGlide();
     updateStatus();
   }
@@ -491,8 +491,16 @@
     breathEnd = S.breathGuide ? Math.max(0, Math.floor(room / CYCLE)) * CYCLE + 1.2 : 0;
     if (breathEnd > S.pauseLen - COUNTDOWN) breathEnd = 0;
     lastBreathText = '';
-    document.body.classList.add('pausing');
+    $('#breath').hidden = false;
+    requestAnimationFrame(() => document.body.classList.add('pausing'));
     updatePause();
+  }
+
+  let hideT;
+  function hideBreath() {
+    document.body.classList.remove('pausing');
+    clearTimeout(hideT);
+    hideT = setTimeout(() => { if (mode !== 'pause') $('#breath').hidden = true; }, 900);
   }
 
   function breathText(main, sub) {
@@ -542,7 +550,8 @@
     playing = false;
     mode = 'idle';
     clearVib();
-    document.body.classList.remove('playing', 'pausing');
+    document.body.classList.remove('playing');
+    hideBreath();
     $('.play-text').textContent = 'Start session';
     clearTimeout(idleTimer);
     document.body.classList.remove('idle');
@@ -835,6 +844,12 @@
   requestAnimationFrame(frame);
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !reloaded && !playing) { reloaded = true; location.reload(); }
+    });
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js')
+      .then(r => r.update && r.update()).catch(() => {}));
   }
 })();

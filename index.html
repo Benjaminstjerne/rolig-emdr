@@ -13,13 +13,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <canvas id="stage" aria-label="Bold der bevæger sig fra side til side"></canvas>
 
 <div id="ui">
   <header class="top">
+    <div class="brand"><span class="dot"></span>Rolig</div>
     <div class="top-actions">
       <button id="btnSettings" class="icon-btn" type="button" aria-label="Indstillinger">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
@@ -205,7 +206,7 @@
   </div>
 </aside>
 
-<div id="breath" aria-live="polite">
+<div id="breath" aria-live="polite" hidden>
   <div class="breath-top">
     <div id="breathText" class="breath-text"></div>
     <div id="breathSub" class="breath-sub"></div>
@@ -215,6 +216,6 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
