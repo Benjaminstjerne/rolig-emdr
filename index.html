@@ -146,13 +146,47 @@
 
   <section>
     <h3>Sæt</h3>
-    <div class="row"><label>Længde <small>stopper blødt af sig selv</small></label></div>
-    <div class="seg wrap" data-key="duration" data-type="num">
-      <button type="button" data-v="0">∞</button>
-      <button type="button" data-v="30">30 s</button>
-      <button type="button" data-v="60">1 min</button>
-      <button type="button" data-v="120">2 min</button>
-      <button type="button" data-v="300">5 min</button>
+    <div class="seg" data-key="setMode">
+      <button type="button" data-v="endless">Uendelig</button>
+      <button type="button" data-v="timed">Timede sæt</button>
+    </div>
+    <div class="timed-only">
+      <div class="row spaced"><label>Sætlængde <small>bolden stopper blødt i midten</small></label><output data-out="setLen"></output></div>
+      <input type="range" data-key="setLen" min="10" max="300" step="5" aria-label="Sætlængde">
+
+      <div class="row spaced">
+        <label>Pause mellem sæt <small>starter næste sæt automatisk</small></label>
+        <button type="button" class="toggle" data-key="pauseOn" role="switch" aria-label="Pause mellem sæt"><span></span></button>
+      </div>
+      <div class="pause-only">
+        <div class="row"><label>Pauselængde</label><output data-out="pauseLen"></output></div>
+        <input type="range" data-key="pauseLen" min="10" max="120" step="5" aria-label="Pauselængde">
+        <div class="row">
+          <label>Vejrtrækningsguide <small>bolden ånder med dig</small></label>
+          <button type="button" class="toggle" data-key="breathGuide" role="switch" aria-label="Vejrtrækningsguide"><span></span></button>
+        </div>
+        <div class="row"><label>Antal sæt</label></div>
+        <div class="seg" data-key="setsTotal" data-type="num">
+          <button type="button" data-v="0">∞</button>
+          <button type="button" data-v="3">3</button>
+          <button type="button" data-v="5">5</button>
+          <button type="button" data-v="8">8</button>
+          <button type="button" data-v="12">12</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h3>Vibration</h3>
+    <p class="hint" id="vibHint">Telefonen vibrerer hver gang bolden når en kant. Virker på Android, ikke på iPhone.</p>
+    <div class="row">
+      <label>Vibration</label>
+      <button type="button" class="toggle" data-key="vibrate" role="switch" aria-label="Vibration"><span></span></button>
+    </div>
+    <div class="vib-only">
+      <div class="row"><label>Styrke</label><output data-out="vibStrength"></output></div>
+      <input type="range" data-key="vibStrength" min="10" max="80" step="1" aria-label="Vibrationsstyrke">
     </div>
   </section>
 
@@ -163,6 +197,14 @@
     <button id="btnReset" class="ghost" type="button">Nulstil indstillinger</button>
   </section>
 </aside>
+
+<div id="breath" aria-live="polite">
+  <div class="breath-top">
+    <div id="breathText" class="breath-text"></div>
+    <div id="breathSub" class="breath-sub"></div>
+  </div>
+  <button id="btnSkip" class="skip" type="button">Start næste sæt nu</button>
+</div>
 
 <div id="toast" role="status" aria-live="polite"></div>
 

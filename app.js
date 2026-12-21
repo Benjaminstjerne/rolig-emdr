@@ -22,7 +22,14 @@
     tones: [],
     noise: false,
     bgVol: 0.45,
-    duration: 0,         // sekunder, 0 = uendelig
+    setMode: 'endless',  // endless | timed
+    setLen: 30,          // sekunder pr. sæt
+    pauseOn: false,      // pause med vejrtrækning mellem sæt
+    pauseLen: 30,        // sekunder
+    breathGuide: true,
+    setsTotal: 0,        // 0 = uendeligt mange sæt
+    vibrate: false,
+    vibStrength: 35,     // millisekunder pr. vibration
   };
 
   let S = load();
@@ -32,6 +39,10 @@
       const s = { ...DEFAULTS };
       for (const k in DEFAULTS) if (k in raw && typeof raw[k] === typeof DEFAULTS[k]) s[k] = raw[k];
       if (!Array.isArray(s.tones)) s.tones = [];
+      // fra den første version: "duration" blev til timede sæt
+      if (typeof raw.duration === 'number' && raw.duration > 0 && !('setMode' in raw)) {
+        s.setMode = 'timed'; s.setLen = raw.duration;
+      }
       return s;
     } catch { return { ...DEFAULTS }; }
   }
@@ -160,6 +171,23 @@
       }
       oscs.forEach(o => { o.start(t); o.stop(end); });
       oscs[0].onended = () => { try { out.disconnect(); pan.disconnect(); } catch {} };
+    },
+
+    /* Blød klokke i midten – markerer pause og afslutning */
+    cue() {
+      if (!this.ctx) return;
+      const c = this.ctx, t = c.currentTime + 0.02;
+      const out = c.createGain(); out.gain.value = 0.5;
+      out.connect(this.bil); out.connect(this.verbIn);
+      const base = 523.25;
+      [[1, 0.22, 2.6], [2.01, 0.07, 1.6], [3, 0.03, 1.0], [1.5, 0.08, 2.2]].forEach(([m, gv, d]) => {
+        const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = base * m;
+        const e = c.createGain(); e.gain.setValueAtTime(0, t);
+        e.gain.linearRampToValueAtTime(gv, t + 0.01);
+        e.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(e).connect(out); o.start(t); o.stop(t + d + 0.05);
+      });
+      setTimeout(() => { try { out.disconnect(); } catch {} }, 3000);
     },
 
     /* Glid: en vedvarende blød tone, der følger bolden */
@@ -309,6 +337,8 @@
   // Fase i "skift": heltal = bolden er ved en kant (lige = venstre, ulige = højre)
   let phase = 0.5, schedEdge = 1, playing = false, lastT = null;
   let elapsed = 0, passes = 0, displayX = 0;
+  // mode: 'idle' | 'set' (bolden bevæger sig) | 'pause' (vejrtrækning mellem sæt)
+  let mode = 'idle', setsDone = 0, pauseT = 0, ballScale = 1, totalPasses = 0;
 
   function posAt(p) {
     const sine = -Math.cos(Math.PI * p);
@@ -331,8 +361,9 @@
   function draw() {
     g.clearRect(0, 0, W, H);
     const short = Math.min(W, H);
-    const r = Math.max(6, short * S.ballSize / 200);
-    const pad = Math.max(r * 1.25, Math.min(W * 0.05, 48) + r);
+    const r0 = Math.max(6, short * S.ballSize / 200);
+    const r = r0 * ballScale;
+    const pad = Math.max(r0 * 1.25, Math.min(W * 0.05, 48) + r0);
     const left = pad, right = W - pad;
     const cx = left + (displayX + 1) / 2 * (right - left);
     const cy = H / 2;
@@ -342,7 +373,7 @@
     if (S.glow) {
       const R = r * 4.2;
       const halo = g.createRadialGradient(cx, cy, r * 0.6, cx, cy, R);
-      const a = lightBg ? 0.22 : 0.3;
+      const a = (lightBg ? 0.22 : 0.3) * (0.85 + 0.15 * ballScale);
       halo.addColorStop(0, rgba(col, a));
       halo.addColorStop(0.35, rgba(col, a * 0.32));
       halo.addColorStop(0.7, rgba(col, a * 0.08));
@@ -361,31 +392,52 @@
     g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
   }
 
+  /* ---------- Vibration ---------- */
+  const canVibrate = typeof navigator.vibrate === 'function';
+  let vibTimers = [];
+  function vibrateAt(delaySec) {
+    if (!S.vibrate || !canVibrate) return;
+    const id = setTimeout(() => {
+      vibTimers = vibTimers.filter(x => x !== id);
+      try { navigator.vibrate(Math.round(S.vibStrength)); } catch {}
+    }, Math.max(0, delaySec * 1000));
+    vibTimers.push(id);
+  }
+  function clearVib() {
+    vibTimers.forEach(clearTimeout); vibTimers = [];
+    if (canVibrate) try { navigator.vibrate(0); } catch {}
+  }
+
   function frame(now) {
     const dt = lastT == null ? 0 : Math.min(0.1, (now - lastT) / 1000);
     lastT = now;
+    let targetScale = 1;
 
-    if (playing) {
+    if (mode === 'set') {
       phase += S.speed * dt;
       elapsed += dt;
 
-      // planlæg lyd lidt frem, så den rammer præcist når bolden når kanten
-      if (A.ctx) {
-        const look = 0.18 + A.latency;
-        while ((schedEdge - phase) / S.speed < look) {
-          const side = (schedEdge % 2 === 0) ? -1 : 1;
-          A.hit(side, (schedEdge - phase) / S.speed);
-          schedEdge++;
-        }
+      // planlæg lyd og vibration lidt frem, så de rammer præcist når bolden når kanten
+      const look = 0.18 + (A.ctx ? A.latency : 0);
+      while ((schedEdge - phase) / S.speed < look) {
+        const side = (schedEdge % 2 === 0) ? -1 : 1;
+        const delay = (schedEdge - phase) / S.speed;
+        if (A.ctx) A.hit(side, delay);
+        vibrateAt(delay);
+        schedEdge++;
       }
-      while (passes < Math.floor(phase) - Math.floor(startPhase)) passes++;
+      while (passes < Math.floor(phase) - Math.floor(startPhase)) { passes++; totalPasses++; }
 
-      if (S.duration > 0 && elapsed >= S.duration) {
-        stop(true);
-      }
+      if (S.setMode === 'timed' && elapsed >= S.setLen) endSet();
+      updateStatus();
+    } else if (mode === 'pause') {
+      pauseT += dt;
+      targetScale = updatePause();
+      if (pauseT >= S.pauseLen) startSet();
       updateStatus();
     }
 
+    ballScale += (targetScale - ballScale) * Math.min(1, dt * 7);
     displayX = posAt(phase);
     if (S.bilType === 'glide') A.updateGlide(displayX);
     draw();
@@ -399,38 +451,115 @@
     if (playing) return;
     A.resume();
     playing = true;
-    elapsed = 0; passes = 0; startPhase = phase;
-    schedEdge = Math.floor(phase) + 1;
+    setsDone = 0; totalPasses = 0;
     document.body.classList.add('playing');
-    $('.play-text').textContent = 'Pause';
-    if (S.bilType === 'glide') A.startGlide();
+    $('.play-text').textContent = 'Stop';
     A.startBg();
     requestWake();
+    startSet();
+  }
+
+  function startSet() {
+    mode = 'set';
+    elapsed = 0; passes = 0; startPhase = phase;
+    schedEdge = Math.floor(phase) + 1;
+    document.body.classList.remove('pausing');
+    if (S.bilType === 'glide') A.startGlide();
     updateStatus();
+  }
+
+  function endSet() {
+    setsDone++;
+    const more = S.pauseOn && (S.setsTotal === 0 || setsDone < S.setsTotal);
+    if (more) startPause();
+    else stop(true);
+  }
+
+  /* ---------- Pause med vejrtrækningsguide ---------- */
+  const INHALE = 4, EXHALE = 6, CYCLE = INHALE + EXHALE, COUNTDOWN = 3;
+  let breathEnd = 0, lastBreathText = '';
+
+  function startPause() {
+    mode = 'pause';
+    pauseT = 0;
+    clearVib();
+    A.stopGlide();
+    A.cue();
+    easeToCenter();
+    const room = S.pauseLen - COUNTDOWN - 5;
+    breathEnd = S.breathGuide ? Math.max(0, Math.floor(room / CYCLE)) * CYCLE + 1.2 : 0;
+    if (breathEnd > S.pauseLen - COUNTDOWN) breathEnd = 0;
+    lastBreathText = '';
+    document.body.classList.add('pausing');
+    updatePause();
+  }
+
+  function breathText(main, sub) {
+    const key = main + '|' + sub;
+    if (key === lastBreathText) return;
+    lastBreathText = key;
+    const m = $('#breathText'), s = $('#breathSub');
+    m.classList.remove('in'); s.classList.remove('in');
+    // lille fade mellem teksterne
+    clearTimeout(breathText.t);
+    breathText.t = setTimeout(() => {
+      m.textContent = main; s.textContent = sub;
+      m.classList.add('in'); if (sub) s.classList.add('in');
+    }, 260);
+  }
+
+  // returnerer boldens ønskede skala
+  function updatePause() {
+    const t = pauseT, P = S.pauseLen;
+    const left = P - t;
+    if (left <= COUNTDOWN) {
+      breathText(`Næste sæt om ${Math.max(1, Math.ceil(left))}`, 'Vend blidt tilbage til det, der dukkede op');
+      return 1;
+    }
+    if (t < 1.2) {
+      breathText(S.breathGuide && breathEnd > 0 ? 'Slip billedet et øjeblik' : 'Pause', '');
+      return 1;
+    }
+    if (t < breathEnd) {
+      const c = (t - 1.2) % CYCLE;
+      if (c < INHALE) {
+        const k = c / INHALE;
+        breathText('Træk vejret dybt ind', 'gennem næsen');
+        return 1 + 0.75 * (0.5 - 0.5 * Math.cos(Math.PI * k));
+      }
+      const k = (c - INHALE) / EXHALE;
+      breathText('… og pust langsomt ud', 'lad skuldrene falde');
+      return 1 + 0.75 * (0.5 + 0.5 * Math.cos(Math.PI * k));
+    }
+    breathText('Hvad lægger du mærke til nu?', 'Bare læg mærke til det – uden at analysere');
+    return 1;
   }
 
   function stop(finished = false) {
     if (!playing) return;
+    const wasPause = mode === 'pause';
     playing = false;
-    document.body.classList.remove('playing');
+    mode = 'idle';
+    clearVib();
+    document.body.classList.remove('playing', 'pausing');
     $('.play-text').textContent = 'Start session';
     A.stopGlide();
     A.stopBg();
     releaseWake();
     if (finished) {
-      toast('Sættet er færdigt · tag en dyb indånding');
-      // glid blødt tilbage til midten
-      easeToCenter();
+      toast(setsDone > 1 ? `${setsDone} sæt færdige · tag en dyb indånding` : 'Sættet er færdigt · tag en dyb indånding');
+      A.cue();
     }
+    if (finished || wasPause) easeToCenter();
     updateStatus();
   }
 
   function easeToCenter() {
     // find nærmeste fase hvor bolden står i midten (x = 0 ved p = n + 0.5)
     const target = Math.round(phase - 0.5) + 0.5;
-    const from = phase, t0 = performance.now(), dur = 900;
+    const from = phase, t0 = performance.now(), dur = 1100;
     const step = (t) => {
-      if (playing) return;
+      if (mode === 'set') return;
       const k = Math.min(1, (t - t0) / dur);
       const e = 1 - Math.pow(1 - k, 3);
       phase = from + (target - from) * e;
@@ -446,12 +575,16 @@
   let lastStatus = '';
   function updateStatus() {
     let txt = '';
-    if (playing) {
-      txt = S.duration > 0
-        ? `${fmtTime(Math.max(0, S.duration - elapsed))} tilbage · ${passes} skift`
+    const setInfo = S.pauseOn && S.setMode === 'timed'
+      ? `Sæt ${Math.min(setsDone + 1, S.setsTotal || Infinity)}${S.setsTotal ? ' af ' + S.setsTotal : ''} · ` : '';
+    if (mode === 'set') {
+      txt = S.setMode === 'timed'
+        ? `${setInfo}${fmtTime(Math.max(0, S.setLen - elapsed))} tilbage · ${passes} skift`
         : `${fmtTime(elapsed)} · ${passes} skift`;
+    } else if (mode === 'pause') {
+      txt = `Pause · ${fmtTime(Math.max(0, S.pauseLen - pauseT))} · ${setsDone}${S.setsTotal ? ' af ' + S.setsTotal : ''} sæt færdige`;
     } else if (elapsed > 0) {
-      txt = `Sidste sæt: ${fmtTime(elapsed)} · ${passes} skift`;
+      txt = setsDone > 1 ? `Sidste session: ${setsDone} sæt · ${totalPasses} skift` : `Sidste sæt: ${fmtTime(elapsed)} · ${passes} skift`;
     } else {
       txt = 'Brug gerne hovedtelefoner';
     }
@@ -504,6 +637,9 @@
     bilPitch: v => `${Math.round(v)} Hz`,
     bilVol: v => `${Math.round(v * 100)} %`,
     bgVol: v => `${Math.round(v * 100)} %`,
+    setLen: v => v < 60 ? `${v} s` : `${Math.floor(v / 60)} min${v % 60 ? ' ' + (v % 60) + ' s' : ''}`,
+    pauseLen: v => `${v} s`,
+    vibStrength: v => v < 25 ? 'Let' : v < 50 ? 'Mellem' : 'Kraftig',
   };
 
   function set(k, v) {
@@ -545,6 +681,9 @@
     });
     $$('[data-out]').forEach(o => { const k = o.dataset.out; o.textContent = fmt[k] ? fmt[k](S[k]) : S[k]; });
     $('#beatHint').textContent = BEATS[S.beat].hint;
+    $$('.timed-only').forEach(el => { el.hidden = S.setMode !== 'timed'; });
+    $$('.pause-only').forEach(el => { el.hidden = !S.pauseOn; });
+    $$('.vib-only').forEach(el => { el.hidden = !S.vibrate; });
   }
 
   function applyColors() {
@@ -565,8 +704,20 @@
         if (playing) A.buildBg();
         break;
       case 'bilType':
-        if (playing) { S.bilType === 'glide' ? A.startGlide() : A.stopGlide(); }
+        if (mode === 'set') { S.bilType === 'glide' ? A.startGlide() : A.stopGlide(); }
         else preview();
+        break;
+      case 'vibrate':
+        if (S.vibrate && !canVibrate) toast('Din enhed understøtter ikke vibration');
+        else if (S.vibrate) navigator.vibrate([S.vibStrength, 160, S.vibStrength]);
+        if (!S.vibrate) clearVib();
+        break;
+      case 'vibStrength':
+        clearTimeout(apply.vt);
+        apply.vt = setTimeout(() => { if (canVibrate) navigator.vibrate(S.vibStrength); }, 120);
+        break;
+      case 'setMode':
+        if (S.setMode === 'endless' && mode === 'pause') startSet();
         break;
       case 'bilPitch':
         A.setGlidePitch();
@@ -609,6 +760,8 @@
     });
 
     $('#btnPlay').addEventListener('click', () => (playing ? stop() : play()));
+    $('#btnSkip').addEventListener('click', e => { e.stopPropagation(); if (mode === 'pause') startSet(); });
+    if (!canVibrate) $('#vibHint').textContent = 'Denne enhed eller browser understøtter ikke vibration (det gør bl.a. iPhone ikke). Det virker i Chrome på Android.';
     $('#btnSettings').addEventListener('click', () => {
       A.init();
       document.body.classList.toggle('panel-open');
@@ -620,7 +773,7 @@
     $('#btnReset').addEventListener('click', () => {
       S = { ...DEFAULTS, tones: [] };
       save(); reflect(); applyColors(); A.setVolumes();
-      if (playing) { A.buildBg(); A.stopGlide(); if (S.bilType === 'glide') A.startGlide(); }
+      if (playing) { A.buildBg(); A.stopGlide(); if (S.bilType === 'glide' && mode === 'set') A.startGlide(); }
       toast('Indstillinger nulstillet');
     });
 
