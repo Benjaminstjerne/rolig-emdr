@@ -55,10 +55,10 @@
   }
 
   const BEATS = {
-    delta: { carrier: 136.1, beat: 2.5, hint: 'Delta · 2,5 Hz – dyb afslapning og tyngde.' },
-    theta: { carrier: 174, beat: 6, hint: 'Theta · 6 Hz – ro, indre fokus og bearbejdning.' },
-    alpha: { carrier: 200, beat: 10, hint: 'Alfa · 10 Hz – afslappet, vågent nærvær.' },
-    off: { hint: 'Binaurale beats er to næsten ens toner – én i hvert øre.' },
+    delta: { carrier: 136.1, beat: 2.5, hint: '2,5 Hz · dyb afslapning' },
+    theta: { carrier: 174, beat: 6, hint: '6 Hz · ro og indre fokus' },
+    alpha: { carrier: 200, beat: 10, hint: '10 Hz · afslappet nærvær' },
+    off: { hint: '' },
   };
 
   /* ================= Lyd ================= */
@@ -457,6 +457,7 @@
     A.startBg();
     requestWake();
     startSet();
+    wake();
   }
 
   function startSet() {
@@ -543,6 +544,8 @@
     clearVib();
     document.body.classList.remove('playing', 'pausing');
     $('.play-text').textContent = 'Start session';
+    clearTimeout(idleTimer);
+    document.body.classList.remove('idle');
     A.stopGlide();
     A.stopBg();
     releaseWake();
@@ -586,7 +589,7 @@
     } else if (elapsed > 0) {
       txt = setsDone > 1 ? `Sidste session: ${setsDone} sæt · ${totalPasses} skift` : `Sidste sæt: ${fmtTime(elapsed)} · ${passes} skift`;
     } else {
-      txt = 'Brug gerne hovedtelefoner';
+      txt = '';
     }
     if (txt !== lastStatus) { $('#status').textContent = txt; lastStatus = txt; }
   }
@@ -622,6 +625,20 @@
   const onFsChange = () => { if (!fsActive() && document.body.classList.contains('zen')) document.body.classList.remove('zen', 'peek'); };
   document.addEventListener('fullscreenchange', onFsChange);
   document.addEventListener('webkitfullscreenchange', onFsChange);
+
+  // Under en session gemmer knapperne sig efter lidt tid uden berøring
+  let idleTimer;
+  function wake() {
+    document.body.classList.remove('idle');
+    clearTimeout(idleTimer);
+    if (playing && !document.body.classList.contains('panel-open')) {
+      idleTimer = setTimeout(() => { if (!document.body.classList.contains('panel-open')) document.body.classList.add('idle'); }, 2800);
+    }
+  }
+  ['pointerdown', 'pointermove', 'keydown'].forEach(ev => window.addEventListener(ev, e => {
+    if (ev === 'pointermove' && e.pointerType !== 'mouse') return;
+    wake();
+  }, { passive: true }));
 
   let peekTimer;
   function peek() {
@@ -684,6 +701,10 @@
     $$('.timed-only').forEach(el => { el.hidden = S.setMode !== 'timed'; });
     $$('.pause-only').forEach(el => { el.hidden = !S.pauseOn; });
     $$('.vib-only').forEach(el => { el.hidden = !S.vibrate; });
+    $$('.bil-only').forEach(el => { el.hidden = S.bilType === 'off'; });
+    $$('.bg-only').forEach(el => { el.hidden = S.beat === 'off' && !S.tones.length && !S.noise; });
+    $$('.pause-only').forEach(el => { el.hidden = !S.pauseOn || S.setMode !== 'timed'; });
+    if (!canVibrate) $$('.vib-supported').forEach(el => { el.hidden = true; });
   }
 
   function applyColors() {
@@ -761,7 +782,6 @@
 
     $('#btnPlay').addEventListener('click', () => (playing ? stop() : play()));
     $('#btnSkip').addEventListener('click', e => { e.stopPropagation(); if (mode === 'pause') startSet(); });
-    if (!canVibrate) $('#vibHint').textContent = 'Denne enhed eller browser understøtter ikke vibration (det gør bl.a. iPhone ikke). Det virker i Chrome på Android.';
     $('#btnSettings').addEventListener('click', () => {
       A.init();
       document.body.classList.toggle('panel-open');

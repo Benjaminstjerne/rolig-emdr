@@ -20,7 +20,6 @@
 
 <div id="ui">
   <header class="top">
-    <div class="brand"><span class="dot"></span>Rolig</div>
     <div class="top-actions">
       <button id="btnSettings" class="icon-btn" type="button" aria-label="Indstillinger">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
@@ -55,147 +54,155 @@
     </button>
   </div>
 
-  <section>
-    <h3>Bevægelse</h3>
-    <div class="row">
-      <label>Hastighed <small>skift fra side til side</small></label>
-      <output data-out="speed"></output>
+  <h3>Bold</h3>
+  <div class="card">
+    <div class="field">
+      <div class="row"><label>Hastighed</label><output data-out="speed"></output></div>
+      <input type="range" data-key="speed" min="0.3" max="2.5" step="0.05" aria-label="Hastighed">
     </div>
-    <input type="range" data-key="speed" min="0.3" max="2.5" step="0.05">
-    <div class="row"><label>Bevægelse</label></div>
-    <div class="seg" data-key="motion">
-      <button type="button" data-v="sine">Blød</button>
-      <button type="button" data-v="linear">Jævn</button>
+    <div class="field row">
+      <label>Bevægelse</label>
+      <div class="seg compact" data-key="motion">
+        <button type="button" data-v="sine">Blød</button>
+        <button type="button" data-v="linear">Jævn</button>
+      </div>
     </div>
-  </section>
-
-  <section>
-    <h3>Bolden</h3>
-    <div class="row"><label>Størrelse</label><output data-out="ballSize"></output></div>
-    <input type="range" data-key="ballSize" min="3" max="22" step="0.5">
-    <div class="row"><label>Farve</label></div>
-    <div class="swatches" data-key="ballColor">
-      <button type="button" data-v="#f4c59a" style="--c:#f4c59a" aria-label="Fersken"></button>
-      <button type="button" data-v="#fbe8cf" style="--c:#fbe8cf" aria-label="Creme"></button>
-      <button type="button" data-v="#aecbd9" style="--c:#aecbd9" aria-label="Duegrå"></button>
-      <button type="button" data-v="#7fd8c8" style="--c:#7fd8c8" aria-label="Havgrøn"></button>
-      <button type="button" data-v="#8fa8ff" style="--c:#8fa8ff" aria-label="Blå"></button>
-      <button type="button" data-v="#c3a6ff" style="--c:#c3a6ff" aria-label="Lavendel"></button>
-      <button type="button" data-v="#ff9d8a" style="--c:#ff9d8a" aria-label="Koral"></button>
-      <label class="custom" aria-label="Vælg egen farve"><input type="color"></label>
+    <div class="field">
+      <div class="row"><label>Størrelse</label></div>
+      <input type="range" data-key="ballSize" min="3" max="22" step="0.5" aria-label="Størrelse">
     </div>
-    <div class="row">
+    <div class="field">
+      <div class="row"><label>Farve</label></div>
+      <div class="swatches" data-key="ballColor">
+        <button type="button" data-v="#f4c59a" style="--c:#f4c59a" aria-label="Fersken"></button>
+        <button type="button" data-v="#fbe8cf" style="--c:#fbe8cf" aria-label="Creme"></button>
+        <button type="button" data-v="#aecbd9" style="--c:#aecbd9" aria-label="Duegrå"></button>
+        <button type="button" data-v="#7fd8c8" style="--c:#7fd8c8" aria-label="Havgrøn"></button>
+        <button type="button" data-v="#8fa8ff" style="--c:#8fa8ff" aria-label="Blå"></button>
+        <button type="button" data-v="#c3a6ff" style="--c:#c3a6ff" aria-label="Lavendel"></button>
+        <button type="button" data-v="#ff9d8a" style="--c:#ff9d8a" aria-label="Koral"></button>
+        <label class="custom" aria-label="Egen farve"><input type="color"></label>
+      </div>
+    </div>
+    <div class="field">
+      <div class="row"><label>Baggrund</label></div>
+      <div class="swatches" data-key="bgColor">
+        <button type="button" data-v="#000000" style="--c:#000000" aria-label="Sort"></button>
+        <button type="button" data-v="#0d121c" style="--c:#0d121c" aria-label="Nat"></button>
+        <button type="button" data-v="#15161a" style="--c:#15161a" aria-label="Grafit"></button>
+        <button type="button" data-v="#0e1f1b" style="--c:#0e1f1b" aria-label="Skov"></button>
+        <button type="button" data-v="#1c1428" style="--c:#1c1428" aria-label="Aubergine"></button>
+        <button type="button" data-v="#efe9df" style="--c:#efe9df" aria-label="Lys sand"></button>
+        <label class="custom" aria-label="Egen farve"><input type="color"></label>
+      </div>
+    </div>
+    <div class="field row">
       <label>Glorie</label>
       <button type="button" class="toggle" data-key="glow" role="switch" aria-label="Glorie"><span></span></button>
     </div>
-  </section>
+  </div>
 
-  <section>
-    <h3>Baggrund</h3>
-    <div class="swatches" data-key="bgColor">
-      <button type="button" data-v="#000000" style="--c:#000000" aria-label="Sort"></button>
-      <button type="button" data-v="#0d121c" style="--c:#0d121c" aria-label="Nat"></button>
-      <button type="button" data-v="#15161a" style="--c:#15161a" aria-label="Grafit"></button>
-      <button type="button" data-v="#0e1f1b" style="--c:#0e1f1b" aria-label="Skov"></button>
-      <button type="button" data-v="#1c1428" style="--c:#1c1428" aria-label="Aubergine"></button>
-      <button type="button" data-v="#efe9df" style="--c:#efe9df" aria-label="Lys sand"></button>
-      <label class="custom" aria-label="Vælg egen farve"><input type="color"></label>
-    </div>
-  </section>
-
-  <section>
-    <h3>Bilateral lyd</h3>
-    <p class="hint">Lyden skifter mellem venstre og højre øre i takt med bolden.</p>
-    <div class="seg wrap" data-key="bilType">
-      <button type="button" data-v="off">Fra</button>
-      <button type="button" data-v="tone">Tone</button>
-      <button type="button" data-v="chime">Klokke</button>
-      <button type="button" data-v="drop">Dråbe</button>
-      <button type="button" data-v="glide">Glid</button>
-    </div>
-    <div class="row"><label>Tonehøjde</label><output data-out="bilPitch"></output></div>
-    <input type="range" data-key="bilPitch" min="150" max="700" step="1">
-    <div class="row"><label>Lydstyrke</label><output data-out="bilVol"></output></div>
-    <input type="range" data-key="bilVol" min="0" max="1" step="0.01">
-  </section>
-
-  <section>
-    <h3>Baggrundslyd</h3>
-    <div class="row"><label>Binaurale beats</label></div>
-    <div class="seg wrap" data-key="beat">
-      <button type="button" data-v="off">Fra</button>
-      <button type="button" data-v="delta">Delta</button>
-      <button type="button" data-v="theta">Theta</button>
-      <button type="button" data-v="alpha">Alfa</button>
-    </div>
-    <p class="hint" id="beatHint"></p>
-    <div class="row"><label>Tonelag <small>bløde, svævende toner</small></label></div>
-    <div class="chips" data-key="tones" data-multi data-type="num">
-      <button type="button" data-v="174">174 Hz</button>
-      <button type="button" data-v="396">396 Hz</button>
-      <button type="button" data-v="432">432 Hz</button>
-      <button type="button" data-v="528">528 Hz</button>
-    </div>
-    <div class="row">
-      <label>Blød brun støj <small>som fjernt hav</small></label>
-      <button type="button" class="toggle" data-key="noise" role="switch" aria-label="Brun støj"><span></span></button>
-    </div>
-    <div class="row"><label>Lydstyrke</label><output data-out="bgVol"></output></div>
-    <input type="range" data-key="bgVol" min="0" max="1" step="0.01">
-  </section>
-
-  <section>
-    <h3>Sæt</h3>
-    <div class="seg" data-key="setMode">
-      <button type="button" data-v="endless">Uendelig</button>
-      <button type="button" data-v="timed">Timede sæt</button>
-    </div>
-    <div class="timed-only">
-      <div class="row spaced"><label>Sætlængde <small>bolden stopper blødt i midten</small></label><output data-out="setLen"></output></div>
-      <input type="range" data-key="setLen" min="10" max="300" step="5" aria-label="Sætlængde">
-
-      <div class="row spaced">
-        <label>Pause mellem sæt <small>starter næste sæt automatisk</small></label>
-        <button type="button" class="toggle" data-key="pauseOn" role="switch" aria-label="Pause mellem sæt"><span></span></button>
-      </div>
-      <div class="pause-only">
-        <div class="row"><label>Pauselængde</label><output data-out="pauseLen"></output></div>
-        <input type="range" data-key="pauseLen" min="10" max="120" step="5" aria-label="Pauselængde">
-        <div class="row">
-          <label>Vejrtrækningsguide <small>bolden ånder med dig</small></label>
-          <button type="button" class="toggle" data-key="breathGuide" role="switch" aria-label="Vejrtrækningsguide"><span></span></button>
-        </div>
-        <div class="row"><label>Antal sæt</label></div>
-        <div class="seg" data-key="setsTotal" data-type="num">
-          <button type="button" data-v="0">∞</button>
-          <button type="button" data-v="3">3</button>
-          <button type="button" data-v="5">5</button>
-          <button type="button" data-v="8">8</button>
-          <button type="button" data-v="12">12</button>
-        </div>
+  <h3>Lyd</h3>
+  <div class="card">
+    <div class="field">
+      <div class="seg" data-key="bilType">
+        <button type="button" data-v="off">Fra</button>
+        <button type="button" data-v="tone">Tone</button>
+        <button type="button" data-v="chime">Klokke</button>
+        <button type="button" data-v="drop">Dråbe</button>
+        <button type="button" data-v="glide">Glid</button>
       </div>
     </div>
-  </section>
-
-  <section>
-    <h3>Vibration</h3>
-    <p class="hint" id="vibHint">Telefonen vibrerer hver gang bolden når en kant. Virker på Android, ikke på iPhone.</p>
-    <div class="row">
+    <div class="field bil-only">
+      <div class="row"><label>Tonehøjde</label><output data-out="bilPitch"></output></div>
+      <input type="range" data-key="bilPitch" min="150" max="700" step="1" aria-label="Tonehøjde">
+    </div>
+    <div class="field bil-only">
+      <div class="row"><label>Lydstyrke</label><output data-out="bilVol"></output></div>
+      <input type="range" data-key="bilVol" min="0" max="1" step="0.01" aria-label="Lydstyrke">
+    </div>
+    <div class="field row vib-supported">
       <label>Vibration</label>
       <button type="button" class="toggle" data-key="vibrate" role="switch" aria-label="Vibration"><span></span></button>
     </div>
-    <div class="vib-only">
-      <div class="row"><label>Styrke</label><output data-out="vibStrength"></output></div>
+    <div class="field vib-supported vib-only">
+      <div class="row"><label>Vibrationsstyrke</label><output data-out="vibStrength"></output></div>
       <input type="range" data-key="vibStrength" min="10" max="80" step="1" aria-label="Vibrationsstyrke">
     </div>
-  </section>
+  </div>
 
-  <section class="foot">
-    <p>🎧 Brug hovedtelefoner – binaurale beats og den bilaterale lyd virker kun med lyd i hvert øre.</p>
-    <p>Mellemrum = start/pause · F = fuld skærm · ←/→ = hastighed</p>
-    <p class="muted">Rolig er et hjælpemiddel og erstatter ikke behandling hos en EMDR-uddannet terapeut.</p>
-    <button id="btnReset" class="ghost" type="button">Nulstil indstillinger</button>
-  </section>
+  <h3>Baggrundslyd</h3>
+  <div class="card">
+    <div class="field">
+      <div class="row"><label>Binaurale beats</label></div>
+      <div class="seg" data-key="beat">
+        <button type="button" data-v="off">Fra</button>
+        <button type="button" data-v="delta">Delta</button>
+        <button type="button" data-v="theta">Theta</button>
+        <button type="button" data-v="alpha">Alfa</button>
+      </div>
+      <p class="hint" id="beatHint"></p>
+    </div>
+    <div class="field">
+      <div class="row"><label>Toner</label></div>
+      <div class="chips" data-key="tones" data-multi data-type="num">
+        <button type="button" data-v="174">174</button>
+        <button type="button" data-v="396">396</button>
+        <button type="button" data-v="432">432</button>
+        <button type="button" data-v="528">528</button>
+      </div>
+    </div>
+    <div class="field row">
+      <label>Brun støj</label>
+      <button type="button" class="toggle" data-key="noise" role="switch" aria-label="Brun støj"><span></span></button>
+    </div>
+    <div class="field bg-only">
+      <div class="row"><label>Lydstyrke</label><output data-out="bgVol"></output></div>
+      <input type="range" data-key="bgVol" min="0" max="1" step="0.01" aria-label="Lydstyrke for baggrund">
+    </div>
+  </div>
+
+  <h3>Sæt</h3>
+  <div class="card">
+    <div class="field">
+      <div class="seg" data-key="setMode">
+        <button type="button" data-v="endless">Uendelig</button>
+        <button type="button" data-v="timed">Timede sæt</button>
+      </div>
+    </div>
+    <div class="field timed-only">
+      <div class="row"><label>Sætlængde</label><output data-out="setLen"></output></div>
+      <input type="range" data-key="setLen" min="10" max="300" step="5" aria-label="Sætlængde">
+    </div>
+    <div class="field row timed-only">
+      <label>Pause mellem sæt</label>
+      <button type="button" class="toggle" data-key="pauseOn" role="switch" aria-label="Pause mellem sæt"><span></span></button>
+    </div>
+    <div class="field timed-only pause-only">
+      <div class="row"><label>Pauselængde</label><output data-out="pauseLen"></output></div>
+      <input type="range" data-key="pauseLen" min="10" max="120" step="5" aria-label="Pauselængde">
+    </div>
+    <div class="field row timed-only pause-only">
+      <label>Vejrtrækningsguide</label>
+      <button type="button" class="toggle" data-key="breathGuide" role="switch" aria-label="Vejrtrækningsguide"><span></span></button>
+    </div>
+    <div class="field timed-only pause-only">
+      <div class="row"><label>Antal sæt</label></div>
+      <div class="seg" data-key="setsTotal" data-type="num">
+        <button type="button" data-v="0">∞</button>
+        <button type="button" data-v="3">3</button>
+        <button type="button" data-v="5">5</button>
+        <button type="button" data-v="8">8</button>
+        <button type="button" data-v="12">12</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <p>Brug hovedtelefoner for den fulde effekt.</p>
+    <p class="muted">Rolig er et hjælpemiddel og erstatter ikke en EMDR-terapeut.</p>
+    <button id="btnReset" class="link" type="button">Nulstil indstillinger</button>
+  </div>
 </aside>
 
 <div id="breath" aria-live="polite">
