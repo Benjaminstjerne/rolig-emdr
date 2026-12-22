@@ -69,23 +69,23 @@
       const C = window.AudioContext || window.webkitAudioContext;
       if (!C) return;
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
-      const c = this.ctx = new C({ latencyHint: 'interactive' });
+      const c = this.ctx = new C({ latencyHint: 'playback' });
 
       this.master = c.createGain();
       const comp = c.createDynamicsCompressor();
-      comp.threshold.value = -16; comp.knee.value = 14; comp.ratio.value = 3;
-      comp.attack.value = 0.01; comp.release.value = 0.3;
+      comp.threshold.value = -4; comp.knee.value = 4; comp.ratio.value = 20;
+      comp.attack.value = 0.004; comp.release.value = 0.35;
       this.master.connect(comp).connect(c.destination);
 
       this.bil = c.createGain();
       this.bil.connect(this.master);
 
       // Lille, blød rumklang – kun en antydning, så venstre/højre forbliver tydeligt
-      this.verb = c.createConvolver();
-      this.verb.buffer = this.impulse(2.4);
       this.verbIn = c.createGain();
-      this.verbIn.gain.value = 0.16;
-      this.verbIn.connect(this.verb).connect(this.bil);
+      this.verbIn.gain.value = 0.13;
+      const echo = c.createDelay(0.5); echo.delayTime.value = 0.085;
+      const soft = c.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 1800;
+      this.verbIn.connect(echo).connect(soft).connect(this.bil);
 
       this.bg = c.createGain();
       this.bg.gain.value = 0;
@@ -113,8 +113,8 @@
     setVolumes() {
       if (!this.ctx) return;
       const t = this.ctx.currentTime;
-      this.bil.gain.setTargetAtTime(S.bilVol * S.bilVol * 1.2, t, 0.05);
-      if (this.bgOn) this.bg.gain.setTargetAtTime(S.bgVol * S.bgVol, t, 0.1);
+      this.bil.gain.setTargetAtTime(S.bilVol * S.bilVol * 1.5, t, 0.05);
+      if (this.bgOn) this.bg.gain.setTargetAtTime(S.bgVol * S.bgVol * 1.2, t, 0.1);
     },
     panner(side) {
       const c = this.ctx;
@@ -306,7 +306,7 @@
       this.bgOn = true;
       this.buildBg();
       this.bg.gain.cancelScheduledValues(this.ctx.currentTime);
-      this.bg.gain.setTargetAtTime(S.bgVol * S.bgVol, this.ctx.currentTime, 0.6);
+      this.bg.gain.setTargetAtTime(S.bgVol * S.bgVol * 1.2, this.ctx.currentTime, 0.6);
     },
     stopBg() {
       if (!this.ctx) return;
@@ -843,7 +843,7 @@
   updateStatus();
   requestAnimationFrame(frame);
 
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  if ('serviceWorker' in navigator && window.isSecureContext) {
     const hadController = !!navigator.serviceWorker.controller;
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
